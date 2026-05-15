@@ -1,43 +1,24 @@
 document.addEventListener("DOMContentLoaded", () => {
     carregarFrutos();
-    
-    // Limpa a voz se fechar o modal
     const modalLer = document.getElementById('modalLer');
-    modalLer.addEventListener('hidden.bs.modal', () => {
-        window.speechSynthesis.cancel();
-    });
+    modalLer.addEventListener('hidden.bs.modal', () => window.speechSynthesis.cancel());
 });
 
 function carregarFrutos() {
-    fetch('back/api.php?acao=listar')
-    .then(res => res.json())
-    .then(dados => {
+    fetch('back/api.php?acao=listar').then(res => res.json()).then(dados => {
         const copa = document.getElementById('copaArvore');
         copa.innerHTML = '';
         dados.forEach(fruto => {
             const div = document.createElement('div');
             div.className = 'fruto';
-            if (fruto.categoria === 'ouro') div.classList.add('fruto-ouro');
-            
             div.style.top = fruto.pos_top + '%';
             div.style.left = fruto.pos_left + '%';
             div.style.color = fruto.cor;
-            
-            let icone = '<i class="fa-solid fa-heart"></i>';
-            if (fruto.categoria === 'ouro') icone = '<i class="fa-solid fa-award"></i>';
-            if (fruto.categoria === 'sesi') icone = '<i class="fa-solid fa-star"></i>';
-            
-            div.innerHTML = icone;
+            div.innerHTML = '<i class="fa-solid fa-heart"></i>'; // Todos são empatia
 
-            // ATENÇÃO: Aqui o clique prepara os dados ANTES do modal abrir
-            div.onclick = () => {
-                prepararLeitura(fruto);
-            };
-
-            // Estes atributos forçam o Bootstrap a abrir o modal de leitura
+            div.onclick = () => prepararLeitura(fruto);
             div.setAttribute('data-bs-toggle', 'modal');
             div.setAttribute('data-bs-target', '#modalLer');
-
             copa.appendChild(div);
         });
     });
@@ -69,30 +50,29 @@ function prepararLeitura(fruto) {
             document.getElementById('countRegadas').innerText = data.novo_total;
             regados.push(fruto.id);
             localStorage.setItem('frutosRegados', JSON.stringify(regados));
-            fruto.regadas = data.novo_total;
+            // Feedback visual
+            btnRegar.innerHTML = "Regado com Sucesso!";
+            setTimeout(() => carregarFrutos(), 1000); // Recarrega para mostrar que o tempo resetou
         });
     };
 }
 
 function salvarMensagem() {
     const texto = document.getElementById('textoMensagem').value;
-    const cat = document.getElementById('categoriaMensagem').value;
     if (!texto.trim()) return;
-
     fetch('back/api.php?acao=salvar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mensagem: texto, categoria: cat })
-    }).then(() => {
-        location.reload(); // Recarrega a página para atualizar a árvore
-    });
+        body: JSON.stringify({ mensagem: texto })
+    }).then(() => location.reload());
 }
 
 function gerarMensagem() {
     const frases = [
-        "A vida é uma travessia constante.",
-        "Sua presença torna a escola melhor.",
-        "Tudo passa, foque no agora."
+        "A empatia é ver com os olhos de outro, ouvir com as orelhas de outro e sentir com o coração de outro.",
+        "Um pequeno gesto de gentileza pode mudar o dia de alguém.",
+        "Sua história importa, e eu estou aqui para te ouvir.",
+        "Não estamos sozinhos. Nossa força está no cuidado que temos uns com os outros."
     ];
     document.getElementById('textoMensagem').value = frases[Math.floor(Math.random() * frases.length)];
 }
