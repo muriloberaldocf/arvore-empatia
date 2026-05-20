@@ -21,6 +21,15 @@ elseif ($acao == 'salvar') {
     $stmt->execute([$mensagem, $cor, rand(5, 80), rand(5, 85)]);
     echo json_encode(['sucesso' => true]);
 }
+elseif ($acao == 'salvar_ouro') {
+    $dados = json_decode(file_get_contents('php://input'), true);
+    $mensagem = htmlspecialchars($dados['mensagem']);
+    $cor = '#FFD700'; // Dourado
+    
+    $stmt = $pdo->prepare("INSERT INTO frutos (mensagem, cor, categoria, pos_top, pos_left, ultima_regada) VALUES (?, ?, 'ouro', ?, ?, CURRENT_TIMESTAMP)");
+    $stmt->execute([$mensagem, $cor, rand(5, 80), rand(5, 85)]);
+    echo json_encode(['sucesso' => true]);
+}
 elseif ($acao == 'regar') {
     $dados = json_decode(file_get_contents('php://input'), true);
     $id = intval($dados['id']);
